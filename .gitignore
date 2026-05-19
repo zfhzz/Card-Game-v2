@@ -1,0 +1,94 @@
+# Cocos2d-x engine copy
+# Keep the game project small. The receiver should install/copy cocos2d-x-3.17 separately.
+/cocos2d/
+
+# Cocos/CMake build outputs
+/build/
+/Build/
+/bin/
+/obj/
+/runtime/
+/.cxx/
+/.externalNativeBuild/
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+Makefile
+cmake-build-*/
+
+# Visual Studio / Win32 generated files
+/.vs/
+/ipch/
+/proj.win32/.vs/
+/proj.win32/ipch/
+/proj.win32/Debug*/
+/proj.win32/Release*/
+/proj.win32/x64/
+/proj.win32/Win32/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.VC.db
+*.VC.opendb
+*.opensdf
+*.sdf
+*.aps
+*.ncb
+*.opendb
+*.pdb
+*.idb
+*.ilk
+*.obj
+*.res
+*.tlog
+*.lastbuildstate
+*.log
+*.recipe
+*.exp
+
+# Android / Gradle generated files
+/proj.android/.gradle/
+/proj.android/build/
+/proj.android/app/build/
+/proj.android/bin/
+/proj.android/gen/
+/proj.android/obj/
+/proj.android/local.properties
+*.apk
+*.ap_
+*.aab
+*.keystore
+
+# Xcode / iOS / macOS generated files
+/proj.ios_mac/build/
+/proj.ios_mac/DerivedData/
+xcuserdata/
+*.xcuserstate
+*.xcscmblueprint
+*.moved-aside
+*.mode1v3
+*.mode2v3
+*.perspectivev3
+
+# Linux generated files
+/proj.linux/build/
+/proj.linux/bin/
+/proj.linux/obj/
+
+# Editor and OS noise
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+ehthumbs.db
+desktop.ini
+
+# Local archives/packages
+*.zip
+*.7z
+*.rar
+*.tar
+*.tar.gz
