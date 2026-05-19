@@ -1,137 +1,195 @@
-/****************************************************************************
- Copyright (c) 2017-2018 Xiamen Yaji Software Co., Ltd.
- 
- http://www.cocos2d-x.org
- 
- Permission is hereby granted, free of charge, to any person obtaining a copy
- of this software and associated documentation files (the "Software"), to deal
- in the Software without restriction, including without limitation the rights
- to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
- copies of the Software, and to permit persons to whom the Software is
- furnished to do so, subject to the following conditions:
- 
- The above copyright notice and this permission notice shall be included in
- all copies or substantial portions of the Software.
- 
- THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
- IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
- FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
- AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
- LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
- OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
- THE SOFTWARE.
- ****************************************************************************/
-
 #include "HelloWorldScene.h"
-#include "SimpleAudioEngine.h"
+#include "CardView.h"
 
 USING_NS_CC;
 
-Scene* HelloWorld::createScene()
-{
+Scene* HelloWorld::createScene() {
     return HelloWorld::create();
 }
 
-// Print useful error message instead of segfaulting when files are not there.
-static void problemLoading(const char* filename)
-{
-    printf("Error while loading: %s\n", filename);
-    printf("Depending on how you compiled you might have to add 'Resources/' in front of filenames in HelloWorldScene.cpp\n");
-}
-
-// on "init" you need to initialize your instance
-bool HelloWorld::init()
-{
-    //////////////////////////////
-    // 1. super init first
-    if ( !Scene::init() )
-    {
+bool HelloWorld::init() {
+    if (!Scene::init()) {
         return false;
     }
 
-    auto visibleSize = Director::getInstance()->getVisibleSize();
-    Vec2 origin = Director::getInstance()->getVisibleOrigin();
+    initBackground();
+    initDemoCards();
+    initUndoButton();
 
-    /////////////////////////////
-    // 2. add a menu item with "X" image, which is clicked to quit the program
-    //    you may modify it.
-
-    // add a "close" icon to exit the progress. it's an autorelease object
-    auto closeItem = MenuItemImage::create(
-                                           "CloseNormal.png",
-                                           "CloseSelected.png",
-                                           CC_CALLBACK_1(HelloWorld::menuCloseCallback, this));
-
-    if (closeItem == nullptr ||
-        closeItem->getContentSize().width <= 0 ||
-        closeItem->getContentSize().height <= 0)
-    {
-        problemLoading("'CloseNormal.png' and 'CloseSelected.png'");
-    }
-    else
-    {
-        float x = origin.x + visibleSize.width - closeItem->getContentSize().width/2;
-        float y = origin.y + closeItem->getContentSize().height/2;
-        closeItem->setPosition(Vec2(x,y));
-    }
-
-    // create menu, it's an autorelease object
-    auto menu = Menu::create(closeItem, NULL);
-    menu->setPosition(Vec2::ZERO);
-    this->addChild(menu, 1);
-
-    /////////////////////////////
-    // 3. add your codes below...
-
-    // add a label shows "Hello World"
-    // create and initialize a label
-
-    auto label = Label::createWithTTF("Hello World", "fonts/Marker Felt.ttf", 24);
-    if (label == nullptr)
-    {
-        problemLoading("'fonts/Marker Felt.ttf'");
-    }
-    else
-    {
-        // position the label on the center of the screen
-        label->setPosition(Vec2(origin.x + visibleSize.width/2,
-                                origin.y + visibleSize.height - label->getContentSize().height));
-
-        // add the label as a child to this layer
-        this->addChild(label, 1);
-    }
-
-    // add "HelloWorld" splash screen"
-    auto sprite = Sprite::create("HelloWorld.png");
-    if (sprite == nullptr)
-    {
-        problemLoading("'HelloWorld.png'");
-    }
-    else
-    {
-        // position the sprite on the center of the screen
-        sprite->setPosition(Vec2(visibleSize.width/2 + origin.x, visibleSize.height/2 + origin.y));
-
-        // add the sprite as a child to this layer
-        this->addChild(sprite, 0);
-    }
     return true;
 }
 
+void HelloWorld::initBackground() {
+    auto visibleSize = Director::getInstance()->getVisibleSize();
 
-void HelloWorld::menuCloseCallback(Ref* pSender)
-{
-    //Close the cocos2d-x game scene and quit the application
-    Director::getInstance()->end();
+    // 整体背景色
+    auto bg = LayerColor::create(Color4B(36, 120, 86, 255));
+    this->addChild(bg, -10);
 
-    #if (CC_TARGET_PLATFORM == CC_PLATFORM_IOS)
-    exit(0);
-#endif
+    // 主牌区：需求尺寸 1080 x 1500，从 y=580 开始
+    auto tableArea = LayerColor::create(Color4B(42, 136, 96, 255), 1080, 1500);
+    tableArea->setAnchorPoint(Vec2::ZERO);
+    tableArea->setPosition(Vec2(0, 580));
+    this->addChild(tableArea, -9);
 
-    /*To navigate back to native iOS screen(if present) without quitting the application  ,do not use Director::getInstance()->end() and exit(0) as given above,instead trigger a custom event created in RootViewController.mm as below*/
+    // 手牌区：需求尺寸 1080 x 580，从底部开始
+    auto handArea = LayerColor::create(Color4B(28, 82, 70, 255), 1080, 580);
+    handArea->setAnchorPoint(Vec2::ZERO);
+    handArea->setPosition(Vec2::ZERO);
+    this->addChild(handArea, -8);
 
-    //EventCustom customEndEvent("game_scene_close_event");
-    //_eventDispatcher->dispatchEvent(&customEndEvent);
+    // 分割线，方便测试时确认两个区域的边界
+    auto line = DrawNode::create();
+    line->drawLine(Vec2(0, 580), Vec2(visibleSize.width, 580), Color4F::WHITE);
+    this->addChild(line, -7);
 
+    // 测试标签，只用于当前开发阶段确认区域
+    auto tableLabel = Label::createWithTTF("Table", "fonts/arial.ttf", 36);
+    tableLabel->setPosition(Vec2(120, 2020));
+    this->addChild(tableLabel, 1);
 
+    auto handLabel = Label::createWithTTF("HAND", "fonts/arial.ttf", 36);
+    handLabel->setPosition(Vec2(100, 540));
+    this->addChild(handLabel, 1);
+
+    // 调试文本：点击卡牌后会更新这里，方便确认触摸事件是否真的触发
+    _debugLabel = Label::createWithTTF("Click a card", "fonts/arial.ttf", 32);
+    _debugLabel->setPosition(Vec2(540, 620));
+    this->addChild(_debugLabel, 1000);
 }
+
+void HelloWorld::initDemoCards() {
+    
+    _model.resetDemo();
+    _cardViews.clear();
+
+    // 根据 Model 里的数据创建视图。
+    // Scene 只负责连接“数据”和“显示”，不直接写规则。
+    for (const auto& item : _model.cards()) {
+        const CardData& card = item.second;
+
+        auto cardView = CardView::create(card);
+
+        // 把点击事件交给 Scene，再由 Scene 转给 Model 做规则判断。
+        cardView->setClickCallback([this](const std::string& cardId) {
+            this->onCardClicked(cardId);
+            });
+
+        this->addChild(cardView, card.zOrder);
+        _cardViews[card.id] = cardView;
+    }
+}
+
+void HelloWorld::initUndoButton() {
+    auto label = Label::createWithTTF("Undo", "fonts/arial.ttf", 42);
+
+    auto undoItem = MenuItemLabel::create(label, [this](Ref*) {
+        this->onUndoClicked();
+    });
+
+    undoItem->setPosition(Vec2(900, 180));
+
+    auto menu = Menu::create(undoItem, nullptr);
+    menu->setPosition(Vec2::ZERO);
+    this->addChild(menu, 1000);
+}
+
+void HelloWorld::onCardClicked(const std::string& cardId) {
+    if (_isAnimating) {
+        showMessage("动画播放中，请稍等");
+        return;
+    }
+    const CardData* card = _model.getCard(cardId);
+    if (!card) {
+        showMessage("找不到卡牌：" + cardId);
+        return;
+    }
+    CardMoveRecord record;
+    bool success = false;
+       
+    if (card->area == CardArea::Hand) {
+        // 手牌区牌可以直接翻到顶部牌位置
+        success = _model.playHandCard(cardId, record);
+    }
+    else if (card->area == CardArea::Table) {
+        // 桌面牌必须和当前顶部牌点数差 1
+        success = _model.playTableCard(cardId, record);
+    }
+    else {
+        showMessage("顶部牌不能直接点击");
+        return;
+    }
+
+    if (!success) {
+        showMessage("无法匹配：" + cardId);
+        return;
+    }
+
+    showMessage("移动卡牌：" + cardId);
+    runMoveRecord(record);
+}
+   
+void HelloWorld::onUndoClicked() {
+    if (_isAnimating) {
+        showMessage("动画播放中，请稍等");
+        return;
+    }
+    
+    CardMoveRecord record;
+
+    if (!_model.undo(record)) {
+        showMessage("没有可回退的记录");
+        return;
+    }
+
+    showMessage("回退卡牌：" + record.cardId);
+    runMoveRecord(record);
+}
+
+void HelloWorld::runMoveRecord(const CardMoveRecord& record) {
+    auto it = _cardViews.find(record.cardId);
+    if (it == _cardViews.end()) {
+        showMessage("找不到卡牌视图：" + record.cardId);
+        return;
+    }
+
+    auto cardView = it->second;
+    _isAnimating = true;
+    // 动画过程中临时放到最上层，避免回退时被其他顶部牌挡住
+    int movingZOrder = record.fromZOrder;
+    if (record.toZOrder > movingZOrder) {
+        movingZOrder = record.toZOrder;
+    }
+    movingZOrder += 1;
+
+    cardView->setLocalZOrder(record.toZOrder);
+    cardView->stopAllActions();
+    
+    auto moveAction = MoveTo::create(0.25f, record.toPos);
+
+    auto finishAction = CallFunc::create([this, cardView, record]() {
+        cardView->setPosition(record.toPos);
+
+        cardView->setLocalZOrder(record.toZOrder);
+
+        _isAnimating = false;
+
+        showMessage("当前顶部牌：" + record.newTopCardId);
+        });
+
+    cardView->runAction(Sequence::create(
+        moveAction,
+        finishAction,
+        nullptr
+    ));
+}
+
+
+void HelloWorld::showMessage(const std::string& message) {
+    CCLOG("%s", message.c_str());
+
+    if (_debugLabel) {
+        _debugLabel->setString(message);
+    }
+}
+
