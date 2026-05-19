@@ -1,9 +1,9 @@
-#pragma once
+ï»¿#pragma once
 
 #include "cocos2d.h"
 #include <string>
 
-// ¿¨ÅÆ»¨É«¡£
+// å¡ç‰ŒèŠ±è‰²ã€‚
 enum class CardSuit {
     Spade,
     Heart,
@@ -11,37 +11,38 @@ enum class CardSuit {
     Club
 };
 
-// ¿¨ÅÆµ±Ç°ËùÔÚÇøÓò¡£
+// å¡ç‰Œå½“å‰æ‰€åœ¨åŒºåŸŸã€‚
 enum class CardArea {
-    Table,      // ×ÀÃæÅÆÇø
-    Hand,       // ÊÖÅÆÇø
-    TopPile     // ÊÖÅÆÇø¶¥²¿ÅÆ
+    Table,      // æ¡Œé¢ç‰ŒåŒº
+    Hand,       // æ‰‹ç‰ŒåŒº / å¤‡ç”¨ç‰ŒåŒº
+    TopPile     // æ‰‹ç‰ŒåŒºé¡¶éƒ¨ç‰Œ
 };
 
-// µ¥ÕÅ¿¨ÅÆµÄÊı¾İÄ£ĞÍ¡£
+// å•å¼ å¡ç‰Œçš„æ•°æ®æ¨¡å‹ã€‚
+// æ³¨æ„ï¼šè¿™é‡Œä¸æ”¾ Spriteã€Node ç­‰è§†å›¾å¯¹è±¡ï¼Œä¿æŒæ•°æ®å±‚å¹²å‡€ã€‚
 struct CardData {
-    std::string id;          // Î¨Ò» ID£¬ÀıÈç "D3"¡¢"HA"
-    CardSuit suit;           // »¨É«
-    int rank;                // µãÊı£ºA=1£¬2-10£¬J=11£¬Q=12£¬K=13
-    CardArea area;           // µ±Ç°ËùÔÚÇøÓò
-    cocos2d::Vec2 position;  // µ±Ç°Âß¼­Î»ÖÃ
-    int zOrder;              // µ±Ç°ÏÔÊ¾²ã¼¶
+    std::string id;          // å”¯ä¸€ IDï¼Œä¾‹å¦‚ "D3"ã€"HA"
+    CardSuit suit;           // èŠ±è‰²
+    int rank;                // ç‚¹æ•°ï¼šA=1ï¼Œ2-10ï¼ŒJ=11ï¼ŒQ=12ï¼ŒK=13
+    CardArea area;           // å½“å‰æ‰€åœ¨åŒºåŸŸ
+    cocos2d::Vec2 position;  // å½“å‰é€»è¾‘ä½ç½®
+    int zOrder;              // å½“å‰æ˜¾ç¤ºå±‚çº§
 };
 
-
-//Ò»´ÎÒÆ¶¯¼ÇÂ¼²Ù×÷
+// ä¸€æ¬¡ç§»åŠ¨æ“ä½œè®°å½•ã€‚
+// æ­£å‘ç§»åŠ¨å’Œå›é€€ç§»åŠ¨éƒ½ç”¨å®ƒæ¥å‘Šè¯‰è§†å›¾å±‚æ€ä¹ˆæ’­æ”¾ MoveToã€‚
 struct CardMoveRecord {
-    std::string cardId;          // ±¾´Î±»ÒÆ¶¯µÄÅÆ
+    std::string cardId;          // æœ¬æ¬¡è¢«ç§»åŠ¨çš„ç‰Œ
 
-    CardArea fromArea;           // ÒÆ¶¯Ç°ËùÔÚÇøÓò
-    CardArea toArea;             // ÒÆ¶¯ºóËùÔÚÇøÓò
+    CardArea fromArea;           // ç§»åŠ¨å‰æ‰€åœ¨åŒºåŸŸ
+    CardArea toArea;             // ç§»åŠ¨åæ‰€åœ¨åŒºåŸŸ
 
-    cocos2d::Vec2 fromPos;       // ÒÆ¶¯Ç°Î»ÖÃ
-    cocos2d::Vec2 toPos;         // ÒÆ¶¯ºóÎ»ÖÃ
+    cocos2d::Vec2 fromPos;       // ç§»åŠ¨å‰ä½ç½®
+    cocos2d::Vec2 toPos;         // ç§»åŠ¨åä½ç½®
 
-    int fromZOrder;              // ÒÆ¶¯Ç°²ã¼¶
-    int toZOrder;                // ÒÆ¶¯ºó²ã¼¶
+    int fromZOrder;              // ç§»åŠ¨å‰å±‚çº§
+    int toZOrder;                // ç§»åŠ¨åå±‚çº§
 
-    std::string oldTopCardId;    // ÒÆ¶¯Ç°¶¥²¿ÅÆ
-    std::string newTopCardId;    // ÒÆ¶¯ºó¶¥²¿ÅÆ
+    std::string oldTopCardId;    // ç§»åŠ¨å‰é¡¶éƒ¨ç‰Œ
+    std::string newTopCardId;    // ç§»åŠ¨åé¡¶éƒ¨ç‰Œ
 };

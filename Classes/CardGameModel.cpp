@@ -1,111 +1,26 @@
-#include "CardGameModel.h"
+ï»¿#include "CardGameModel.h"
 #include <cstdlib>
 
 USING_NS_CC;
 
 void CardGameModel::resetDemo() {
-    _cards.clear();
-    _undoStack.clear();
-
-    _topPilePosition = Vec2(650, 330);
-    _topCardId = "C4_TOP";
-    _nextTopZOrder = 100;
-
-
-    _cards["C4_L_BACK"] = CardData{
-        "C4_L_BACK",
-        CardSuit::Club,
-        4,
-        CardArea::Table,
-        Vec2(250, 1570),
-        10
-    };
-
-    _cards["C3_L"] = CardData{
-        "C3_L",
-        CardSuit::Club,
-        3,
-        CardArea::Table,
-        Vec2(300, 1410),
-        20
-    };
-
-    _cards["D3"] = CardData{
-        "D3",
-        CardSuit::Diamond,
-        3,
-        CardArea::Table,
-        Vec2(350, 1250),
-        30
-    };
-
-    _cards["C6_R_TOP"] = CardData{
-        "C6_R_TOP",
-        CardSuit::Club,
-        6,
-        CardArea::Table,
-        Vec2(780, 1570),
-        10
-    };
-
-    _cards["D5_R_MID"] = CardData{
-        "D5_R_MID",
-        CardSuit::Diamond,
-        5,
-        CardArea::Table,
-        Vec2(730, 1410),
-        20
-    };
-
-    _cards["S2"] = CardData{
-        "S2",
-        CardSuit::Spade,
-        2,
-        CardArea::Table,
-        Vec2(680, 1250),
-        30
-    };
-    _cards["C3_HAND"] = CardData{
-        "C3_HAND",
-        CardSuit::Club,
-        3,
-        CardArea::Hand,
-        Vec2(250, 330),
-        10
-    };
-
-    _cards["HA"] = CardData{
-        "HA",
-        CardSuit::Heart,
-        1,
-        CardArea::Hand,
-        Vec2(340, 330),
-        20
-    };
-
-    _cards["C4_TOP"] = CardData{
-        "C4_TOP",
-        CardSuit::Club,
-        4,
-        CardArea::TopPile,
-        _topPilePosition,
-        50
-    };
-
-    initTableVisibilityGraph();
+    resetWithLevel(LevelData::createDemoLevel());
 }
 
-void CardGameModel::initTableVisibilityGraph() {
+void CardGameModel::resetWithLevel(const LevelData& level) {
+    _cards = level.cards;
+    _undoStack.clear();
+
+    _topPilePosition = level.topPilePosition;
+    _topCardId = level.initialTopCardId;
+    _nextTopZOrder = level.nextTopZOrder;
+
+    initTableVisibilityGraph(level);
+}
+
+void CardGameModel::initTableVisibilityGraph(const LevelData& level) {
     _tableCardIndexById.clear();
-    _tableCardIds.clear();
-
-    _tableCardIds.push_back("C4_L_BACK");
-    _tableCardIds.push_back("C3_L");
-    _tableCardIds.push_back("D3");
-
-    _tableCardIds.push_back("C6_R_TOP");
-    _tableCardIds.push_back("D5_R_MID");
-    _tableCardIds.push_back("S2");
+    _tableCardIds = level.tableCardIds;
 
     for (int i = 0; i < (int)_tableCardIds.size(); ++i) {
         _tableCardIndexById[_tableCardIds[i]] = i;
@@ -113,11 +28,13 @@ void CardGameModel::initTableVisibilityGraph() {
 
     _tableGraph.reset((int)_tableCardIds.size());
 
-    _tableGraph.add(getTableCardIndex("D3"), getTableCardIndex("C3_L"));
-    _tableGraph.add(getTableCardIndex("C3_L"), getTableCardIndex("C4_L_BACK"));
-
-    _tableGraph.add(getTableCardIndex("S2"), getTableCardIndex("D5_R_MID"));
-    _tableGraph.add(getTableCardIndex("D5_R_MID"), getTableCardIndex("C6_R_TOP"));
+    // æ ¹æ®å…³å¡é…ç½®å»ºç«‹å‹ç›–å…³ç³»ã€‚
+    for (const auto& edge : level.coverEdges) {
+        _tableGraph.add(
+            getTableCardIndex(edge.upperCardId),
+            getTableCardIndex(edge.lowerCardId)
+        );
+    }
 }
 
 int CardGameModel::getTableCardIndex(const std::string& cardId) const {
@@ -134,10 +51,8 @@ bool CardGameModel::isTableCardVisible(const std::string& cardId) const {
     return index >= 0 && _tableGraph.isVisible(index);
 }
 
-
 const CardData* CardGameModel::getCard(const std::string& cardId) const {
     auto it = _cards.find(cardId);
-    //ÅĞ¶ÏÊÇ·ñÎª¿Õ
     if (it == _cards.end()) {
         return nullptr;
     }
@@ -153,17 +68,16 @@ bool CardGameModel::playTableCard(const std::string& cardId, CardMoveRecord& out
         return false;
     }
 
-    // Ö»ÓĞ×ÀÃæÅÆ²Å×ßÆ¥Åä¹æÔò¡£
     if (cardIt->second.area != CardArea::Table) {
         return false;
     }
 
-    // ×ÀÃæÅÆ±ØĞëÏÈÊÇ¡°¿É¼ûÅÆ¡±£¬Ò²¾ÍÊÇÃ»ÓĞÆäËûÅÆÑ¹×ÅËü
+    // æ¡Œé¢ç‰Œå¿…é¡»å…ˆæ˜¯â€œå¯è§ç‰Œâ€ï¼Œä¹Ÿå°±æ˜¯æ²¡æœ‰å…¶ä»–ç‰Œå‹ç€å®ƒã€‚
     if (!isTableCardVisible(cardId)) {
         return false;
     }
 
-    // ×ÀÃæÅÆÖ»ÒªºÍ¶¥²¿ÅÆµãÊı²î 1 ¼´¿ÉÆ¥Åä£¬²»ÏŞÖÆ»¨É«¡£
+    // æ¡Œé¢ç‰Œåªè¦å’Œé¡¶éƒ¨ç‰Œç‚¹æ•°å·® 1 å³å¯åŒ¹é…ï¼Œä¸é™åˆ¶èŠ±è‰²ã€‚
     if (!isRankMatched(cardIt->second, topIt->second)) {
         return false;
     }
@@ -180,11 +94,11 @@ bool CardGameModel::playHandCard(const std::string& cardId, CardMoveRecord& outR
     if (cardIt->second.area != CardArea::Hand) {
         return false;
     }
+
     return moveToTopPile(cardId, outRecord);
 }
 
 bool CardGameModel::isRankMatched(const CardData& card, const CardData& topCard) const {
-   //Ö»ÓĞ¾ø¶ÔÖµ²îÖµÎª1²Å¿ÉÒÔÍêÈ«Æ¥Åä
     return std::abs(card.rank - topCard.rank) == 1;
 }
 
@@ -196,8 +110,8 @@ bool CardGameModel::moveToTopPile(const std::string& cardId, CardMoveRecord& out
 
     CardData& card = cardIt->second;
 
-    // Èç¹ûÒÆ¶¯µÄÊÇ×ÀÃæÅÆ£¬±ØĞëÏÈ´ÓÑ¹¸ÇÍ¼ÖĞÒÆ³ı
-    // ÕâÑùËü¸Ç×¡µÄºóĞøÅÆÈë¶È²Å»á¼õÉÙ£¬ºóÃæµÄÅÆ²Å¿ÉÄÜ±ä³É¿É¼ûÅÆ
+    // å¦‚æœç§»åŠ¨çš„æ˜¯æ¡Œé¢ç‰Œï¼Œå¿…é¡»å…ˆä»å‹ç›–å›¾ä¸­ç§»é™¤ã€‚
+    // è¿™æ ·å®ƒç›–ä½çš„åç»­ç‰Œå…¥åº¦æ‰ä¼šå‡å°‘ï¼Œåé¢çš„ç‰Œæ‰å¯èƒ½å˜æˆå¯è§ç‰Œã€‚
     if (card.area == CardArea::Table) {
         int tableIndex = getTableCardIndex(card.id);
 
@@ -206,7 +120,7 @@ bool CardGameModel::moveToTopPile(const std::string& cardId, CardMoveRecord& out
         }
     }
 
-    // ¼ÇÂ¼ÒÆ¶¯Ç°ºóµÄÍêÕû×´Ì¬£¬»ØÍËÊ±»áÓÃÕâ·İ¼ÇÂ¼·´ÏòÒÆ¶¯
+    // è®°å½•ç§»åŠ¨å‰åçš„å®Œæ•´çŠ¶æ€ï¼Œå›é€€æ—¶ä¼šç”¨è¿™ä»½è®°å½•åå‘ç§»åŠ¨ã€‚
     outRecord.cardId = card.id;
     outRecord.fromArea = card.area;
     outRecord.toArea = CardArea::TopPile;
@@ -217,7 +131,6 @@ bool CardGameModel::moveToTopPile(const std::string& cardId, CardMoveRecord& out
     outRecord.oldTopCardId = _topCardId;
     outRecord.newTopCardId = card.id;
 
-    // ¸üĞÂÂß¼­Êı¾İ
     card.area = CardArea::TopPile;
     card.position = _topPilePosition;
     card.zOrder = outRecord.toZOrder;
@@ -233,36 +146,33 @@ bool CardGameModel::undo(CardMoveRecord& outRecord) {
     }
 
     CardMoveRecord lastRecord = _undoStack.back();
-    _undoStack.pop_back();
 
     auto cardIt = _cards.find(lastRecord.cardId);
     if (cardIt == _cards.end()) {
         return false;
     }
+
+    _undoStack.pop_back();
+
     CardData& card = cardIt->second;
 
-    // °ÑÕıÏò¼ÇÂ¼·´¹ıÀ´£¬Éú³ÉÒ»Ìõ¸øÊÓÍ¼²ã²¥·ÅµÄ·´ÏòÒÆ¶¯¼ÇÂ¼
+    // æŠŠæ­£å‘è®°å½•åè¿‡æ¥ï¼Œç”Ÿæˆä¸€æ¡ç»™è§†å›¾å±‚æ’­æ”¾çš„åå‘ç§»åŠ¨è®°å½•ã€‚
     outRecord.cardId = lastRecord.cardId;
-
     outRecord.fromArea = CardArea::TopPile;
     outRecord.toArea = lastRecord.fromArea;
-
     outRecord.fromPos = lastRecord.toPos;
     outRecord.toPos = lastRecord.fromPos;
-
     outRecord.fromZOrder = card.zOrder;
     outRecord.toZOrder = lastRecord.fromZOrder;
-
     outRecord.oldTopCardId = lastRecord.newTopCardId;
     outRecord.newTopCardId = lastRecord.oldTopCardId;
 
     card.area = lastRecord.fromArea;
     card.position = lastRecord.fromPos;
     card.zOrder = lastRecord.fromZOrder;
-
     _topCardId = lastRecord.oldTopCardId;
-    
-    // Èç¹û»ØÍËµÄÊÇ×ÀÃæÅÆ£¬ĞèÒª»Ö¸´µ½Ñ¹¸ÇÍ¼ÖĞ
+
+    // å¦‚æœå›é€€çš„æ˜¯æ¡Œé¢ç‰Œï¼Œéœ€è¦æ¢å¤åˆ°å‹ç›–å›¾ä¸­ã€‚
     if (lastRecord.fromArea == CardArea::Table) {
         _tableGraph.restoreCard(getTableCardIndex(lastRecord.cardId));
     }

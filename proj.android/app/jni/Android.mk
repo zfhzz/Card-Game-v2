@@ -13,6 +13,9 @@ LOCAL_MODULE_FILENAME := libMyGame
 
 LOCAL_SRC_FILES := $(LOCAL_PATH)/hellocpp/main.cpp \
                    $(LOCAL_PATH)/../../../Classes/AppDelegate.cpp \
+                   $(LOCAL_PATH)/../../../Classes/CardGameModel.cpp \
+                   $(LOCAL_PATH)/../../../Classes/CardView.cpp \
+                   $(LOCAL_PATH)/../../../Classes/GameController.cpp \
                    $(LOCAL_PATH)/../../../Classes/HelloWorldScene.cpp
 
 LOCAL_C_INCLUDES := $(LOCAL_PATH)/../../../Classes

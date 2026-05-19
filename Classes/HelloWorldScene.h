@@ -1,16 +1,16 @@
-#ifndef __HELLOWORLD_SCENE_H__
+ï»¿#ifndef __HELLOWORLD_SCENE_H__
 #define __HELLOWORLD_SCENE_H__
 
 #include "cocos2d.h"
-#include "CardGameModel.h"
+#include "GameController.h"
 
 #include <map>
 #include <string>
 
 class CardView;
 
-// µ±Ç°ÏÈÑØÓÃÄ£°åÀïµÄ HelloWorld ÀàÃû¡£
-// ºóÃæÈç¹ûÏîÄ¿±ä´ó£¬¿ÉÒÔ¸ÄÃûÎª GameScene¡£
+// View / Sceneï¼šè´Ÿè´£åˆ›å»ºç•Œé¢ã€è¿æ¥ç‚¹å‡»å›è°ƒå’Œæ’­æ”¾åŠ¨ç”»ã€‚
+// è§„åˆ™åˆ¤æ–­äº¤ç»™ GameControllerï¼Œæ•°æ®çŠ¶æ€äº¤ç»™ CardGameModelã€‚
 class HelloWorld : public cocos2d::Scene {
 public:
     static cocos2d::Scene* createScene();
@@ -20,34 +20,21 @@ public:
     CREATE_FUNC(HelloWorld);
 
 private:
-    // ³õÊ¼»¯×ÀÃæÇø¡¢ÊÖÅÆÇø±³¾°¡£
     void initBackground();
-
-    // ³õÊ¼»¯µ±Ç°ĞèÇóÀïÓÃÀ´²âÊÔµÄ¼¸ÕÅÅÆ¡£
     void initDemoCards();
-
-    // ³õÊ¼»¯»ØÍË°´Å¥£»ÏÂÒ»²½»á½ÓÈëÕæÊµ»ØÍËÂß¼­¡£
     void initUndoButton();
 
-    // ¿¨ÅÆµã»÷Èë¿Ú¡£
     void onCardClicked(const std::string& cardId);
-
-    // »ØÍË°´Å¥µã»÷Èë¿Ú¡£
     void onUndoClicked();
 
-    // ¸ù¾İÂß¼­²ã¸ø³öµÄÒÆ¶¯¼ÇÂ¼²¥·Å MoveTo ¶¯»­¡£
     void runMoveRecord(const CardMoveRecord& record);
-
-    // ÏÔÊ¾µ÷ÊÔÎÄ×Ö¡£
     void showMessage(const std::string& message);
 
-
-
 private:
-    CardGameModel _model;
+    GameController _controller;
     std::map<std::string, CardView*> _cardViews;
 
-    // Ö»ÔÊĞíÍ¬Ò»Ê±¼ä²¥·ÅÒ»¸öÒÆ¶¯¶¯»­£¬±ÜÃâÁ¬µãµ¼ÖÂÊı¾İºÍÊÓÍ¼²»Í¬²½¡£
+    // åªå…è®¸åŒä¸€æ—¶é—´æ’­æ”¾ä¸€ä¸ªç§»åŠ¨åŠ¨ç”»ï¼Œé¿å…è¿ç‚¹å¯¼è‡´æ•°æ®å’Œè§†å›¾ä¸åŒæ­¥ã€‚
     bool _isAnimating = false;
 
     cocos2d::Label* _debugLabel = nullptr;

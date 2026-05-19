@@ -44,6 +44,9 @@ set(GAME_HEADER)
 set(GAME_RES_FOLDER
     "${CMAKE_CURRENT_SOURCE_DIR}/Resources"
     )
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/res")
+    list(APPEND GAME_RES_FOLDER "${CMAKE_CURRENT_SOURCE_DIR}/res")
+endif()
 if(APPLE OR WINDOWS)
     cocos_mark_multi_resources(common_res_files RES_TO "Resources" FOLDERS ${GAME_RES_FOLDER})
 endif()
@@ -55,11 +58,20 @@ include_directories(
 # add cross-platforms source files and header files 
 list(APPEND GAME_SOURCE
      Classes/AppDelegate.cpp
+     Classes/CardGameModel.cpp
+     Classes/CardView.cpp
+     Classes/GameController.cpp
      Classes/HelloWorldScene.cpp
      )
 list(APPEND GAME_HEADER
      Classes/AppDelegate.h
+     Classes/CardGameModel.h
+     Classes/CardTypes.h
+     Classes/CardView.h
+     Classes/GameController.h
      Classes/HelloWorldScene.h
+     Classes/LevelData.h
+     Classes/TableVisibilityGraph.h
      )
 
 if(ANDROID)

@@ -1,7 +1,11 @@
-#include "HelloWorldScene.h"
+ï»¿#include "HelloWorldScene.h"
 #include "CardView.h"
 
 USING_NS_CC;
+
+namespace {
+const char* kChineseFont = "fonts/NotoSansSC-Regular.ttf";
+}
 
 Scene* HelloWorld::createScene() {
     return HelloWorld::create();
@@ -22,58 +26,56 @@ bool HelloWorld::init() {
 void HelloWorld::initBackground() {
     auto visibleSize = Director::getInstance()->getVisibleSize();
 
-    // ÕûÌå±³¾°É«
+    // æ•´ä½“èƒŒæ™¯è‰²ã€‚
     auto bg = LayerColor::create(Color4B(36, 120, 86, 255));
     this->addChild(bg, -10);
 
-    // Ö÷ÅÆÇø£ºÐèÇó³ß´ç 1080 x 1500£¬´Ó y=580 ¿ªÊ¼
+    // ä¸»ç‰ŒåŒºï¼šéœ€æ±‚å°ºå¯¸ 1080 x 1500ï¼Œä»Ž y=580 å¼€å§‹ã€‚
     auto tableArea = LayerColor::create(Color4B(42, 136, 96, 255), 1080, 1500);
     tableArea->setAnchorPoint(Vec2::ZERO);
     tableArea->setPosition(Vec2(0, 580));
     this->addChild(tableArea, -9);
 
-    // ÊÖÅÆÇø£ºÐèÇó³ß´ç 1080 x 580£¬´Óµ×²¿¿ªÊ¼
+    // æ‰‹ç‰ŒåŒºï¼šéœ€æ±‚å°ºå¯¸ 1080 x 580ï¼Œä»Žåº•éƒ¨å¼€å§‹ã€‚
     auto handArea = LayerColor::create(Color4B(28, 82, 70, 255), 1080, 580);
     handArea->setAnchorPoint(Vec2::ZERO);
     handArea->setPosition(Vec2::ZERO);
     this->addChild(handArea, -8);
 
-    // ·Ö¸îÏß£¬·½±ã²âÊÔÊ±È·ÈÏÁ½¸öÇøÓòµÄ±ß½ç
+    // åˆ†å‰²çº¿ï¼Œæ–¹ä¾¿æµ‹è¯•æ—¶ç¡®è®¤ä¸¤ä¸ªåŒºåŸŸçš„è¾¹ç•Œã€‚
     auto line = DrawNode::create();
     line->drawLine(Vec2(0, 580), Vec2(visibleSize.width, 580), Color4F::WHITE);
     this->addChild(line, -7);
 
-    // ²âÊÔ±êÇ©£¬Ö»ÓÃÓÚµ±Ç°¿ª·¢½×¶ÎÈ·ÈÏÇøÓò
-    auto tableLabel = Label::createWithTTF(u8"×ÀÃæÅÆÇø", "fonts/NotoSansSC-Regular.ttf", 36);
+    auto tableLabel = Label::createWithTTF(u8"æ¡Œé¢ç‰ŒåŒº", kChineseFont, 36);
     tableLabel->setPosition(Vec2(120, 2020));
     this->addChild(tableLabel, 1);
 
-    auto handLabel = Label::createWithTTF(u8"ÊÖÅÆÇø", "fonts/NotoSansSC-Regular.ttf", 36);
+    auto handLabel = Label::createWithTTF(u8"æ‰‹ç‰ŒåŒº", kChineseFont, 36);
     handLabel->setPosition(Vec2(100, 540));
     this->addChild(handLabel, 1);
 
-    // µ÷ÊÔÎÄ±¾£ºµã»÷¿¨ÅÆºó»á¸üÐÂÕâÀï£¬·½±ãÈ·ÈÏ´¥ÃþÊÂ¼þÊÇ·ñÕæµÄ´¥·¢
-    _debugLabel = Label::createWithTTF(u8"Çëµã»÷Ò»ÕÅÅÆ", "fonts/NotoSansSC-Regular.ttf", 32);
+    // è°ƒè¯•æ–‡æœ¬ï¼šç‚¹å‡»å¡ç‰ŒåŽä¼šæ›´æ–°è¿™é‡Œï¼Œæ–¹ä¾¿ç¡®è®¤è§¦æ‘¸äº‹ä»¶æ˜¯å¦çœŸçš„è§¦å‘ã€‚
+    _debugLabel = Label::createWithTTF(u8"è¯·ç‚¹å‡»ä¸€å¼ ç‰Œ", kChineseFont, 32);
     _debugLabel->setPosition(Vec2(540, 620));
     this->addChild(_debugLabel, 1000);
 }
 
 void HelloWorld::initDemoCards() {
-    
-    _model.resetDemo();
+    _controller.resetDemo();
     _cardViews.clear();
 
-    // ¸ù¾Ý Model ÀïµÄÊý¾Ý´´½¨ÊÓÍ¼¡£
-    // Scene Ö»¸ºÔðÁ¬½Ó¡°Êý¾Ý¡±ºÍ¡°ÏÔÊ¾¡±£¬²»Ö±½ÓÐ´¹æÔò¡£
-    for (const auto& item : _model.cards()) {
+    // æ ¹æ® Controller æš´éœ²çš„æ•°æ®åˆ›å»ºè§†å›¾ã€‚
+    // Scene åªè´Ÿè´£è¿žæŽ¥â€œæ•°æ®â€å’Œâ€œæ˜¾ç¤ºâ€ï¼Œä¸ç›´æŽ¥å†™è§„åˆ™ã€‚
+    for (const auto& item : _controller.cards()) {
         const CardData& card = item.second;
 
         auto cardView = CardView::create(card);
 
-        // °Ñµã»÷ÊÂ¼þ½»¸ø Scene£¬ÔÙÓÉ Scene ×ª¸ø Model ×ö¹æÔòÅÐ¶Ï¡£
+        // æŠŠç‚¹å‡»äº‹ä»¶äº¤ç»™ Sceneï¼Œå†ç”± Scene è½¬ç»™ Controller åšæµç¨‹åˆ¤æ–­ã€‚
         cardView->setClickCallback([this](const std::string& cardId) {
             this->onCardClicked(cardId);
-            });
+        });
 
         this->addChild(cardView, card.zOrder);
         _cardViews[card.id] = cardView;
@@ -81,7 +83,7 @@ void HelloWorld::initDemoCards() {
 }
 
 void HelloWorld::initUndoButton() {
-    auto label = Label::createWithTTF(u8"»ØÍË", "fonts/NotoSansSC-Regular.ttf", 42);
+    auto label = Label::createWithTTF(u8"å›žé€€", kChineseFont, 42);
 
     auto undoItem = MenuItemLabel::create(label, [this](Ref*) {
         this->onUndoClicked();
@@ -96,66 +98,50 @@ void HelloWorld::initUndoButton() {
 
 void HelloWorld::onCardClicked(const std::string& cardId) {
     if (_isAnimating) {
-        showMessage("¶¯»­²¥·ÅÖÐ£¬ÇëÉÔµÈ");
-        return;
-    }
-    const CardData* card = _model.getCard(cardId);
-    if (!card) {
-        showMessage("ÕÒ²»µ½¿¨ÅÆ£º" + cardId);
-        return;
-    }
-    CardMoveRecord record;
-    bool success = false;
-       
-    if (card->area == CardArea::Hand) {
-        // ÊÖÅÆÇøÅÆ¿ÉÒÔÖ±½Ó·­µ½¶¥²¿ÅÆÎ»ÖÃ
-        success = _model.playHandCard(cardId, record);
-    }
-    else if (card->area == CardArea::Table) {
-        // ×ÀÃæÅÆ±ØÐëºÍµ±Ç°¶¥²¿ÅÆµãÊý²î 1
-        success = _model.playTableCard(cardId, record);
-    }
-    else {
-        showMessage("¶¥²¿ÅÆ²»ÄÜÖ±½Óµã»÷");
+        showMessage(u8"åŠ¨ç”»æ’­æ”¾ä¸­ï¼Œè¯·ç¨ç­‰");
         return;
     }
 
-    if (!success) {
-        showMessage("ÎÞ·¨Æ¥Åä£º" + cardId);
+    // ç‚¹å‡»æµç¨‹äº¤ç»™ Controllerã€‚
+    // Scene åªè´Ÿè´£æ ¹æ®ç»“æžœå±•ç¤ºæç¤ºå’Œæ’­æ”¾åŠ¨ç”»ã€‚
+    GameActionResult result = _controller.onCardClicked(cardId);
+    showMessage(result.message);
+
+    if (!result.hasMove) {
         return;
     }
 
-    showMessage("ÒÆ¶¯¿¨ÅÆ£º" + cardId);
-    runMoveRecord(record);
+    runMoveRecord(result.moveRecord);
 }
-   
+
 void HelloWorld::onUndoClicked() {
     if (_isAnimating) {
-        showMessage("¶¯»­²¥·ÅÖÐ£¬ÇëÉÔµÈ");
-        return;
-    }
-    
-    CardMoveRecord record;
-
-    if (!_model.undo(record)) {
-        showMessage("Ã»ÓÐ¿É»ØÍËµÄ¼ÇÂ¼");
+        showMessage(u8"åŠ¨ç”»æ’­æ”¾ä¸­ï¼Œè¯·ç¨ç­‰");
         return;
     }
 
-    showMessage("»ØÍË¿¨ÅÆ£º" + record.cardId);
-    runMoveRecord(record);
+    // å›žé€€æµç¨‹ä¹Ÿäº¤ç»™ Controllerã€‚
+    GameActionResult result = _controller.onUndoClicked();
+    showMessage(result.message);
+
+    if (!result.hasMove) {
+        return;
+    }
+
+    runMoveRecord(result.moveRecord);
 }
 
 void HelloWorld::runMoveRecord(const CardMoveRecord& record) {
     auto it = _cardViews.find(record.cardId);
     if (it == _cardViews.end()) {
-        showMessage("ÕÒ²»µ½¿¨ÅÆÊÓÍ¼£º" + record.cardId);
+        showMessage(std::string(u8"æ‰¾ä¸åˆ°å¡ç‰Œè§†å›¾ï¼š") + record.cardId);
         return;
     }
 
-    auto cardView = it->second;
+    CardView* cardView = it->second;
     _isAnimating = true;
-    // ¶¯»­¹ý³ÌÖÐÁÙÊ±·Åµ½×îÉÏ²ã£¬±ÜÃâ»ØÍËÊ±±»ÆäËû¶¥²¿ÅÆµ²×¡
+
+    // åŠ¨ç”»è¿‡ç¨‹ä¸­ä¸´æ—¶æ”¾åˆ°æ›´é«˜å±‚ï¼Œé¿å…ç§»åŠ¨æ—¶è¢«å…¶ä»–ç‰ŒæŒ¡ä½ã€‚
     int movingZOrder = record.fromZOrder;
     if (record.toZOrder > movingZOrder) {
         movingZOrder = record.toZOrder;
@@ -164,18 +150,17 @@ void HelloWorld::runMoveRecord(const CardMoveRecord& record) {
 
     cardView->setLocalZOrder(movingZOrder);
     cardView->stopAllActions();
-    
+
     auto moveAction = MoveTo::create(0.25f, record.toPos);
 
     auto finishAction = CallFunc::create([this, cardView, record]() {
         cardView->setPosition(record.toPos);
-
         cardView->setLocalZOrder(record.toZOrder);
 
         _isAnimating = false;
 
-        showMessage("µ±Ç°¶¥²¿ÅÆ£º" + record.newTopCardId);
-        });
+        showMessage(std::string(u8"å½“å‰é¡¶éƒ¨ç‰Œï¼š") + record.newTopCardId);
+    });
 
     cardView->runAction(Sequence::create(
         moveAction,
@@ -184,7 +169,6 @@ void HelloWorld::runMoveRecord(const CardMoveRecord& record) {
     ));
 }
 
-
 void HelloWorld::showMessage(const std::string& message) {
     CCLOG("%s", message.c_str());
 
@@ -192,4 +176,3 @@ void HelloWorld::showMessage(const std::string& message) {
         _debugLabel->setString(message);
     }
 }
-

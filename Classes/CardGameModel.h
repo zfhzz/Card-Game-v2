@@ -1,66 +1,65 @@
-#pragma once
+ï»¿#pragma once
+
 #include "CardTypes.h"
+#include "LevelData.h"
 #include "TableVisibilityGraph.h"
+
 #include <map>
 #include <string>
 #include <vector>
 
+// Modelï¼šåªè´Ÿè´£æ¸¸æˆæ•°æ®å’Œè§„åˆ™ï¼Œä¸åˆ›å»ºèŠ‚ç‚¹ï¼Œä¸æ’­æ”¾åŠ¨ç”»ã€‚
 class CardGameModel {
 public:
-    // ³õÊ¼»¯µ±Ç°ĞèÇóÓÃµ½µÄ²âÊÔÅÆ
+    // åˆå§‹åŒ–å½“å‰ Demo å…³å¡ã€‚
     void resetDemo();
 
-    // µã»÷×ÀÃæÅÆ
-    // ×ÀÃæÅÆ±ØĞëºÍ¶¥²¿ÅÆµãÊı²î 1 ²ÅÄÜÒÆ¶¯
+    // æ ¹æ®å…³å¡é…ç½®åˆå§‹åŒ–æ•°æ®ã€‚
+    void resetWithLevel(const LevelData& level);
+
+    // ç‚¹å‡»æ¡Œé¢ç‰Œï¼šå¿…é¡»å¯è§ï¼Œå¹¶ä¸”å’Œé¡¶éƒ¨ç‰Œç‚¹æ•°å·® 1ã€‚
     bool playTableCard(const std::string& cardId, CardMoveRecord& outRecord);
 
-    // µã»÷ÊÖÅÆÇøÅÆ¡£
-    // µ±Ç°ĞèÇóÖĞ£¬ÊÖÅÆÇøÅÆ¿ÉÒÔÖ±½ÓÌæ»»¶¥²¿ÅÆ
+    // ç‚¹å‡»æ‰‹ç‰ŒåŒºç‰Œï¼šç›´æ¥æ›¿æ¢é¡¶éƒ¨ç‰Œã€‚
     bool playHandCard(const std::string& cardId, CardMoveRecord& outRecord);
-    
-    // »ØÍË×îºóÒ»´Î³É¹¦ÒÆ¶¯
+
+    // å›é€€æœ€åä¸€æ¬¡æˆåŠŸç§»åŠ¨ã€‚
     bool undo(CardMoveRecord& outRecord);
 
-    // ²éÑ¯µ¥ÕÅÅÆµÄÊı¾İ
+    // æŸ¥è¯¢å•å¼ ç‰Œçš„æ•°æ®ã€‚
     const CardData* getCard(const std::string& cardId) const;
-     
-    // ¸ø Scene ³õÊ¼»¯ÊÓÍ¼Ê±±éÀúËùÓĞÅÆ
+
+    // ç»™ Scene åˆå§‹åŒ–è§†å›¾æ—¶éå†æ‰€æœ‰ç‰Œã€‚
     const std::map<std::string, CardData>& cards() const {
         return _cards;
     }
-    
-    // µ±Ç°¶¥²¿ÅÆ ID
+
+    // å½“å‰é¡¶éƒ¨ç‰Œ IDã€‚
     const std::string& topCardId() const {
         return _topCardId;
     }
-       
 
 private:
-    // ÅĞ¶Ï×ÀÃæÅÆÊÇ·ñÄÜºÍ¶¥²¿ÅÆÆ¥Åä¡£
-    // µ±Ç°¹æÔò£ºÖ»¿´µãÊı²î 1£¬²»¿´»¨É«¡£
+    // åˆ¤æ–­æ¡Œé¢ç‰Œæ˜¯å¦èƒ½å’Œé¡¶éƒ¨ç‰ŒåŒ¹é…ã€‚
     bool isRankMatched(const CardData& card, const CardData& topCard) const;
 
-    // °ÑÖ¸¶¨ÅÆÒÆ¶¯µ½¶¥²¿ÅÆÎ»ÖÃ£¬²¢Éú³É¶¯»­¼ÇÂ¼¡£
+    // æŠŠæŒ‡å®šç‰Œç§»åŠ¨åˆ°é¡¶éƒ¨ç‰Œä½ç½®ï¼Œå¹¶ç”ŸæˆåŠ¨ç”»è®°å½•ã€‚
     bool moveToTopPile(const std::string& cardId, CardMoveRecord& outRecord);
-    
-    //½¨Í¼
-    void initTableVisibilityGraph();
-    //»ñÈ¡×ÀÃæÅÆµÄID
+
+    // æ ¹æ®å…³å¡é…ç½®å»ºç«‹æ¡Œé¢å‹ç›–å›¾ã€‚
+    void initTableVisibilityGraph(const LevelData& level);
+
     int getTableCardIndex(const std::string& cardId) const;
-    //µ±Ç°IDµÄÅÆÊÇ·ñ¿É¼û
     bool isTableCardVisible(const std::string& cardId) const;
 
 private:
     std::map<std::string, CardData> _cards;
-    // ÀúÊ·»Ø¹ö¼ÇÂ¼
     std::vector<CardMoveRecord> _undoStack;
 
     std::string _topCardId;
     cocos2d::Vec2 _topPilePosition;
     int _nextTopZOrder = 100;
-    
 
-    // ×ÀÃæÅÆÑ¹¸Ç¹ØÏµÍ¼
     TableVisibilityGraph _tableGraph;
     std::map<std::string, int> _tableCardIndexById;
     std::vector<std::string> _tableCardIds;

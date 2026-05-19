@@ -110,6 +110,7 @@
     <CustomBuildStep>
       <Command>if not exist "$(OutDir)" mkdir "$(OutDir)"
 xcopy "$(ProjectDir)..\Resources" "$(OutDir)" /D /E /I /F /Y
+if exist "$(ProjectDir)..\res" xcopy "$(ProjectDir)..\res\*.*" "$(OutDir)res\" /D /E /I /F /Y
       </Command>
       <Outputs>$(TargetName).cab</Outputs>
       <Inputs>$(TargetFileName)</Inputs>
@@ -153,6 +154,7 @@ xcopy "$(ProjectDir)..\Resources" "$(OutDir)" /D /E /I /F /Y
     <ClCompile Include="..\Classes\AppDelegate.cpp" />
     <ClCompile Include="..\Classes\CardGameModel.cpp" />
     <ClCompile Include="..\Classes\CardView.cpp" />
+    <ClCompile Include="..\Classes\GameController.cpp" />
     <ClCompile Include="..\Classes\HelloWorldScene.cpp" />
     <ClCompile Include="main.cpp" />
   </ItemGroup>
@@ -161,7 +163,9 @@ xcopy "$(ProjectDir)..\Resources" "$(OutDir)" /D /E /I /F /Y
     <ClInclude Include="..\Classes\CardGameModel.h" />
     <ClInclude Include="..\Classes\CardTypes.h" />
     <ClInclude Include="..\Classes\CardView.h" />
+    <ClInclude Include="..\Classes\GameController.h" />
     <ClInclude Include="..\Classes\HelloWorldScene.h" />
+    <ClInclude Include="..\Classes\LevelData.h" />
     <ClInclude Include="..\Classes\TableVisibilityGraph.h" />
     <ClInclude Include="main.h" />
   </ItemGroup>
