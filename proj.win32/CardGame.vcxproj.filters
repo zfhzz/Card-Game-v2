@@ -47,6 +47,9 @@
     <ClInclude Include="..\Classes\CardGameModel.h">
       <Filter>src</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\TableVisibilityGraph.h">
+      <Filter>src</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="game.rc">

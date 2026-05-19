@@ -162,6 +162,7 @@ xcopy "$(ProjectDir)..\Resources" "$(OutDir)" /D /E /I /F /Y
     <ClInclude Include="..\Classes\CardTypes.h" />
     <ClInclude Include="..\Classes\CardView.h" />
     <ClInclude Include="..\Classes\HelloWorldScene.h" />
+    <ClInclude Include="..\Classes\TableVisibilityGraph.h" />
     <ClInclude Include="main.h" />
   </ItemGroup>
   <ItemGroup>

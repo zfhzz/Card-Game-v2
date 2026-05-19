@@ -44,16 +44,16 @@ void HelloWorld::initBackground() {
     this->addChild(line, -7);
 
     // 测试标签，只用于当前开发阶段确认区域
-    auto tableLabel = Label::createWithTTF("Table", "fonts/arial.ttf", 36);
+    auto tableLabel = Label::createWithTTF(u8"桌面牌区", "fonts/NotoSansSC-Regular.ttf", 36);
     tableLabel->setPosition(Vec2(120, 2020));
     this->addChild(tableLabel, 1);
 
-    auto handLabel = Label::createWithTTF("HAND", "fonts/arial.ttf", 36);
+    auto handLabel = Label::createWithTTF(u8"手牌区", "fonts/NotoSansSC-Regular.ttf", 36);
     handLabel->setPosition(Vec2(100, 540));
     this->addChild(handLabel, 1);
 
     // 调试文本：点击卡牌后会更新这里，方便确认触摸事件是否真的触发
-    _debugLabel = Label::createWithTTF("Click a card", "fonts/arial.ttf", 32);
+    _debugLabel = Label::createWithTTF(u8"请点击一张牌", "fonts/NotoSansSC-Regular.ttf", 32);
     _debugLabel->setPosition(Vec2(540, 620));
     this->addChild(_debugLabel, 1000);
 }
@@ -81,7 +81,7 @@ void HelloWorld::initDemoCards() {
 }
 
 void HelloWorld::initUndoButton() {
-    auto label = Label::createWithTTF("Undo", "fonts/arial.ttf", 42);
+    auto label = Label::createWithTTF(u8"回退", "fonts/NotoSansSC-Regular.ttf", 42);
 
     auto undoItem = MenuItemLabel::create(label, [this](Ref*) {
         this->onUndoClicked();
@@ -162,7 +162,7 @@ void HelloWorld::runMoveRecord(const CardMoveRecord& record) {
     }
     movingZOrder += 1;
 
-    cardView->setLocalZOrder(record.toZOrder);
+    cardView->setLocalZOrder(movingZOrder);
     cardView->stopAllActions();
     
     auto moveAction = MoveTo::create(0.25f, record.toPos);

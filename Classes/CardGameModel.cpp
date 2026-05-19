@@ -4,27 +4,136 @@
 USING_NS_CC;
 
 void CardGameModel::resetDemo() {
-	_cards.clear();
-	_undoStack.clear();
+    _cards.clear();
+    _undoStack.clear();
 
-    // 手牌区顶部牌的固定位置。
-    // 后续所有成功打出的牌都会移动到这里。
-    _topPilePosition = Vec2(540, 380);
-    _topCardId = "C4";
+    _topPilePosition = Vec2(650, 330);
+    _topCardId = "C4_TOP";
     _nextTopZOrder = 100;
 
-    // 桌面牌：方块 3。
-    _cards["D3"] = CardData{ "D3", CardSuit::Diamond, 3, CardArea::Table, Vec2(360, 1320), 10 };
 
-    // 桌面牌：黑桃 2。
-    _cards["S2"] = CardData{ "S2", CardSuit::Spade, 2, CardArea::Table, Vec2(720, 1320), 10 };
+    _cards["C4_L_BACK"] = CardData{
+        "C4_L_BACK",
+        CardSuit::Club,
+        4,
+        CardArea::Table,
+        Vec2(250, 1570),
+        10
+    };
 
-    // 顶部牌：梅花 4。
-    _cards["C4"] = CardData{ "C4", CardSuit::Club, 4, CardArea::TopPile, _topPilePosition, 20 };
+    _cards["C3_L"] = CardData{
+        "C3_L",
+        CardSuit::Club,
+        3,
+        CardArea::Table,
+        Vec2(300, 1410),
+        20
+    };
 
-    // 手牌区：红桃 A。点击后直接替换顶部牌。
-    _cards["HA"] = CardData{ "HA", CardSuit::Heart, 1, CardArea::Hand, Vec2(260, 180), 10 };
+    _cards["D3"] = CardData{
+        "D3",
+        CardSuit::Diamond,
+        3,
+        CardArea::Table,
+        Vec2(350, 1250),
+        30
+    };
+
+    _cards["C6_R_TOP"] = CardData{
+        "C6_R_TOP",
+        CardSuit::Club,
+        6,
+        CardArea::Table,
+        Vec2(780, 1570),
+        10
+    };
+
+    _cards["D5_R_MID"] = CardData{
+        "D5_R_MID",
+        CardSuit::Diamond,
+        5,
+        CardArea::Table,
+        Vec2(730, 1410),
+        20
+    };
+
+    _cards["S2"] = CardData{
+        "S2",
+        CardSuit::Spade,
+        2,
+        CardArea::Table,
+        Vec2(680, 1250),
+        30
+    };
+    _cards["C3_HAND"] = CardData{
+        "C3_HAND",
+        CardSuit::Club,
+        3,
+        CardArea::Hand,
+        Vec2(250, 330),
+        10
+    };
+
+    _cards["HA"] = CardData{
+        "HA",
+        CardSuit::Heart,
+        1,
+        CardArea::Hand,
+        Vec2(340, 330),
+        20
+    };
+
+    _cards["C4_TOP"] = CardData{
+        "C4_TOP",
+        CardSuit::Club,
+        4,
+        CardArea::TopPile,
+        _topPilePosition,
+        50
+    };
+
+    initTableVisibilityGraph();
 }
+
+void CardGameModel::initTableVisibilityGraph() {
+    _tableCardIndexById.clear();
+    _tableCardIds.clear();
+
+    _tableCardIds.push_back("C4_L_BACK");
+    _tableCardIds.push_back("C3_L");
+    _tableCardIds.push_back("D3");
+
+    _tableCardIds.push_back("C6_R_TOP");
+    _tableCardIds.push_back("D5_R_MID");
+    _tableCardIds.push_back("S2");
+
+    for (int i = 0; i < (int)_tableCardIds.size(); ++i) {
+        _tableCardIndexById[_tableCardIds[i]] = i;
+    }
+
+    _tableGraph.reset((int)_tableCardIds.size());
+
+    _tableGraph.add(getTableCardIndex("D3"), getTableCardIndex("C3_L"));
+    _tableGraph.add(getTableCardIndex("C3_L"), getTableCardIndex("C4_L_BACK"));
+
+    _tableGraph.add(getTableCardIndex("S2"), getTableCardIndex("D5_R_MID"));
+    _tableGraph.add(getTableCardIndex("D5_R_MID"), getTableCardIndex("C6_R_TOP"));
+}
+
+int CardGameModel::getTableCardIndex(const std::string& cardId) const {
+    auto it = _tableCardIndexById.find(cardId);
+    if (it == _tableCardIndexById.end()) {
+        return -1;
+    }
+
+    return it->second;
+}
+
+bool CardGameModel::isTableCardVisible(const std::string& cardId) const {
+    int index = getTableCardIndex(cardId);
+    return index >= 0 && _tableGraph.isVisible(index);
+}
+
 
 const CardData* CardGameModel::getCard(const std::string& cardId) const {
     auto it = _cards.find(cardId);
@@ -46,6 +155,11 @@ bool CardGameModel::playTableCard(const std::string& cardId, CardMoveRecord& out
 
     // 只有桌面牌才走匹配规则。
     if (cardIt->second.area != CardArea::Table) {
+        return false;
+    }
+
+    // 桌面牌必须先是“可见牌”，也就是没有其他牌压着它
+    if (!isTableCardVisible(cardId)) {
         return false;
     }
 
@@ -76,14 +190,23 @@ bool CardGameModel::isRankMatched(const CardData& card, const CardData& topCard)
 
 bool CardGameModel::moveToTopPile(const std::string& cardId, CardMoveRecord& outRecord) {
     auto cardIt = _cards.find(cardId);
-    //顶部没牌了已经
     if (cardIt == _cards.end()) {
         return false;
     }
 
     CardData& card = cardIt->second;
-    // 先记录移动前后的完整状态。
-    // 下一步做回退时，会直接反向使用这些信息。
+
+    // 如果移动的是桌面牌，必须先从压盖图中移除
+    // 这样它盖住的后续牌入度才会减少，后面的牌才可能变成可见牌
+    if (card.area == CardArea::Table) {
+        int tableIndex = getTableCardIndex(card.id);
+
+        if (!_tableGraph.removeCard(tableIndex)) {
+            return false;
+        }
+    }
+
+    // 记录移动前后的完整状态，回退时会用这份记录反向移动
     outRecord.cardId = card.id;
     outRecord.fromArea = card.area;
     outRecord.toArea = CardArea::TopPile;
@@ -94,7 +217,7 @@ bool CardGameModel::moveToTopPile(const std::string& cardId, CardMoveRecord& out
     outRecord.oldTopCardId = _topCardId;
     outRecord.newTopCardId = card.id;
 
-    //更新逻辑数据
+    // 更新逻辑数据
     card.area = CardArea::TopPile;
     card.position = _topPilePosition;
     card.zOrder = outRecord.toZOrder;
@@ -118,7 +241,7 @@ bool CardGameModel::undo(CardMoveRecord& outRecord) {
     }
     CardData& card = cardIt->second;
 
-    // 把正向记录反过来，生成一条给视图层播放的反向移动记录。
+    // 把正向记录反过来，生成一条给视图层播放的反向移动记录
     outRecord.cardId = lastRecord.cardId;
 
     outRecord.fromArea = CardArea::TopPile;
@@ -139,5 +262,10 @@ bool CardGameModel::undo(CardMoveRecord& outRecord) {
 
     _topCardId = lastRecord.oldTopCardId;
     
+    // 如果回退的是桌面牌，需要恢复到压盖图中
+    if (lastRecord.fromArea == CardArea::Table) {
+        _tableGraph.restoreCard(getTableCardIndex(lastRecord.cardId));
+    }
+
     return true;
 }
